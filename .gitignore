@@ -1,0 +1,4 @@
+﻿# build outputs (recreated by build.ps1)
+dist/
+obj/
+
