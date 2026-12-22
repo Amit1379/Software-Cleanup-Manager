@@ -84,6 +84,7 @@ namespace InstalledSoftwareManager
             Controls.Add(list);
             Controls.Add(bottom);
             Controls.Add(header);
+            Theme.Dialog(this, header, Theme.HeaderBand, list, null, bottom, btnDelete, btnRestore, btnClose);
 
             CancelButton = btnClose;   // no AcceptButton: Enter never deletes or restores
             btnClose.Click += delegate { if (!running) Close(); };

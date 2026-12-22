@@ -19,6 +19,28 @@ namespace InstalledSoftwareManager
         public string Name, Version, Publisher, InstallDate, InstallLocation;
         public string RawUninstall, RawQuiet, RawInstallLocation;   // unsanitised: parsed, never displayed raw
         public bool WindowsInstaller, NoRemove;
+        public string RawDisplayIcon;   // icon resource path (read for display only)
+        public long SizeKb;             // EstimatedSize, KB (vendor-reported, may be 0)
+
+        /// <summary>InstallDate is usually yyyyMMdd; shown as yyyy-MM-dd when it parses.</summary>
+        public string DateText
+        {
+            get
+            {
+                DateTime d;
+                if (InstallDate != null && InstallDate.Length == 8 &&
+                    DateTime.TryParseExact(InstallDate, "yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture,
+                                           System.Globalization.DateTimeStyles.None, out d))
+                    return d.ToString("yyyy-MM-dd");
+                return InstallDate ?? "";
+            }
+        }
+
+        public string FriendlyScope(string mySid)
+        {
+            if (Scope != AppScope.User) return "All users" + (Scope == AppScope.Machine32 ? " · 32-bit" : "");
+            return string.Equals(Sid, mySid, StringComparison.OrdinalIgnoreCase) ? "Only me" : "Another user";
+        }
 
         public string ScopeText
         {
@@ -125,6 +147,8 @@ namespace InstalledSoftwareManager
             e.RawInstallLocation = Str(k, "InstallLocation");
             e.WindowsInstaller = Dword(k, "WindowsInstaller") == 1;
             e.NoRemove = Dword(k, "NoRemove") == 1;
+            e.RawDisplayIcon = Str(k, "DisplayIcon");
+            e.SizeKb = Math.Max(0, Dword(k, "EstimatedSize"));
             return e;
         }
 

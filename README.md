@@ -58,6 +58,20 @@ uninstaller, are refused, and so are names claimed by another app. Protected loc
 profile roots, Program Files itself, `ProgramData\Microsoft`, Package Cache, Common Files, WindowsApps)
 are never touched.
 
+### Main window
+- The header explains what a clean uninstall does. A blue strip under it means **Dry run** is on.
+- **Top row:** the main action, **Clean uninstall (N)…**, with its options **Remove leftovers**,
+  **Silent** and **Dry run**. On the right are **Force remove…**, **Find leftovers…**,
+  **Quarantine…** and **More** (details, CSV export, log folder).
+- **Second row:** search, a filter (*Ready to uninstall*, *Needs caution*, *Blocked*, *Installed for
+  me*, *Installed for all users*, *Checked*), **Refresh**, and **Check all shown / Uncheck all**.
+- **List:** each app shows its icon, size, install date, who it's installed for, and a
+  **Ready / Caution / Blocked** label with the reason. Point at that label for the full list of checks.
+  Icons are read from the app's registered icon file as an image only; nothing is run.
+- **Right-click an app** for details, check or uncheck, open its install folder, copy its name, or
+  uninstall or force-remove just that app (with the same confirmation as always).
+- **Keys:** Ctrl+F search, Esc clears the search, F5 refresh, Space checks or unchecks the selected
+  row, Enter opens details. Double-click also opens details and never uninstalls.
 ### Options
 - **Remove leftovers**: **on by default** (this is the clean uninstall). Untick it for a plain uninstall.
 - **Force remove…** is for broken entries, where the uninstaller is missing, damaged or keeps
@@ -123,7 +137,7 @@ are never touched.
   changes, and no UAC prompt appears. **Save report…** exports it all to CSV. It runs with your
   rights, so other users' per-user apps aren't visible. The real run re-checks everything anyway.
 - **Silent**: uses the vendor's quiet command, or `/qn` for MSI. Off by default.
-- **Quarantine…** (toolbar): asks for UAC. It then lists every quarantined item with its type,
+- **Quarantine…** (top right): asks for UAC. It then lists every quarantined item with its type,
   owner, size, file count, date and original location. Machine items live in
   `%ProgramData%\InstalledSoftwareManager\Quarantine` (or `X:\InstalledSoftwareManager.Quarantine`
   on other drives); yours live in `%LOCALAPPDATA%\InstalledSoftwareManager\Quarantine`. Check the

@@ -152,6 +152,7 @@ namespace InstalledSoftwareManager
             Controls.Add(detail);
             Controls.Add(bottom);
             Controls.Add(header);
+            Theme.Dialog(this, header, dryRun ? Theme.Preview : force ? Theme.WarnBand : Theme.HeaderBand, list, detail, bottom, dryRun ? null : btnGo, btnCancel, btnSave, dryRun ? btnGo : null);
 
             CancelButton = btnCancel;   // Esc = cancel; there is deliberately no AcceptButton (Enter never confirms)
             btnCancel.Click += delegate { OnCancel(); };
@@ -218,7 +219,7 @@ namespace InstalledSoftwareManager
                 e != null ? e.ScopeText : "", it.Check != null ? it.Check.SignatureText : "", status });
             if (cleanup) it.Row.SubItems.Add(DescribeFp(it));
             if (!it.Runnable) it.Row.ForeColor = SystemColors.GrayText;
-            else if (force ? it.ForceWarn.Count > 0 : it.Check.Warnings.Count > 0) it.Row.ForeColor = Color.DarkOrange;
+            else if (force ? it.ForceWarn.Count > 0 : it.Check.Warnings.Count > 0) it.Row.ForeColor = Theme.Warn;
             it.Row.Tag = it;
             list.Items.Add(it.Row);
             items.Add(it);

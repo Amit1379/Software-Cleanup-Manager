@@ -77,7 +77,7 @@ namespace InstalledSoftwareManager
                     l.Kind == LeftoverKind.Folder ? QuarantineStore.FormatSize(l.Bytes) : "",
                     Sanitize.Clean(l.Note, 500), "" }, g);
                 row.Tag = l;
-                if (!l.DefaultChecked) row.ForeColor = Color.DarkOrange;
+                if (!l.DefaultChecked) row.ForeColor = Theme.Warn;
                 list.Items.Add(row);
                 if (l.DefaultChecked) recommended++;
             }
@@ -136,6 +136,7 @@ namespace InstalledSoftwareManager
             Controls.Add(detail);
             Controls.Add(bottom);
             Controls.Add(header);
+            Theme.Dialog(this, header, preview ? Theme.Preview : Theme.HeaderBand, list, detail, bottom, btnRemove, btnClose, btnRecommended, btnAll, btnNone);
             CancelButton = btnClose;   // no AcceptButton: Enter never removes anything
 
             btnClose.Click += delegate { Close(); };
@@ -225,7 +226,7 @@ namespace InstalledSoftwareManager
                     BeginInvoke((Action)delegate
                     {
                         r.SubItems[5].Text = res;
-                        r.ForeColor = ok ? Color.DarkGreen : Color.Firebrick;
+                        r.ForeColor = ok ? Theme.Ok : Theme.Danger;
                         progress.Value = done;
                     });
                 }
