@@ -52,25 +52,68 @@ foreach ($d in $dist, $obj) { if (Test-Path $d) { Remove-Item $d -Recurse -Force
 # ---------------------------------------------------------------- icons / MSIX logos
 Add-Type -AssemblyName System.Drawing
 function New-LogoPng([int]$size, [string]$path, [int]$w = 0, [int]$h = 0) {
+    # App window with a sparkle on a blue-to-teal tile = "software, cleaned up".
     if ($w -eq 0) { $w = $size }; if ($h -eq 0) { $h = $size }
     $bmp = New-Object System.Drawing.Bitmap $w, $h
     $g = [System.Drawing.Graphics]::FromImage($bmp)
     $g.SmoothingMode = 'AntiAlias'
+    $g.PixelOffsetMode = 'HighQuality'
     $g.Clear([System.Drawing.Color]::Transparent)
-    $s = [Math]::Min($w, $h); $x = ($w - $s) / 2; $y = ($h - $s) / 2
-    $pad = [Math]::Max(1, $s * 0.08)
-    $brush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(0, 95, 184))
-    $g.FillRectangle($brush, [single]($x + $pad), [single]($y + $pad), [single]($s - 2 * $pad), [single]($s - 2 * $pad))
-    # Box with a "minus" = remove software
-    $pen = New-Object System.Drawing.Pen ([System.Drawing.Color]::White), ([single]([Math]::Max(1, $s * 0.09)))
-    $g.DrawLine($pen, [single]($x + $s * 0.28), [single]($y + $s * 0.5), [single]($x + $s * 0.72), [single]($y + $s * 0.5))
+    $s = [single][Math]::Min($w, $h); $x = [single](($w - $s) / 2); $y = [single](($h - $s) / 2)
+    $small = $s -le 24
+    function P([double]$fx, [double]$fy) { New-Object System.Drawing.PointF ([single]($x + $s * $fx)), ([single]($y + $s * $fy)) }
+    function RoundRect([double]$l, [double]$t, [double]$r, [double]$b, [double]$rad) {
+        $gp = New-Object System.Drawing.Drawing2D.GraphicsPath
+        # (PowerShell names ignore case: keep these distinct from $l/$t/$w/$h)
+        $px = $x + $s * $l; $py = $y + $s * $t; $pw = $s * ($r - $l); $ph = $s * ($b - $t); $d = [single]([Math]::Max(1, 2 * $s * $rad))
+        $gp.AddArc([single]$px, [single]$py, $d, $d, 180, 90)
+        $gp.AddArc([single]($px + $pw - $d), [single]$py, $d, $d, 270, 90)
+        $gp.AddArc([single]($px + $pw - $d), [single]($py + $ph - $d), $d, $d, 0, 90)
+        $gp.AddArc([single]$px, [single]($py + $ph - $d), $d, $d, 90, 90)
+        $gp.CloseFigure(); $gp
+    }
+    function Sparkle([double]$cx, [double]$cy, [double]$r, $brush) {
+        $k = 0.28   # waist of the four-point star
+        $pts = @((P $cx ($cy - $r)), (P ($cx + $r * $k) ($cy - $r * $k)), (P ($cx + $r) $cy), (P ($cx + $r * $k) ($cy + $r * $k)),
+                 (P $cx ($cy + $r)), (P ($cx - $r * $k) ($cy + $r * $k)), (P ($cx - $r) $cy), (P ($cx - $r * $k) ($cy - $r * $k)))
+        $g.FillPolygon($brush, [System.Drawing.PointF[]]$pts)
+    }
+
+    # Tile
+    $pad = if ($small) { 0.02 } else { 0.05 }
+    $tile = RoundRect $pad $pad (1 - $pad) (1 - $pad) 0.22
+    $grad = New-Object System.Drawing.Drawing2D.LinearGradientBrush (P 0 0), (P 1 1),
+        ([System.Drawing.Color]::FromArgb(59, 130, 246)), ([System.Drawing.Color]::FromArgb(13, 148, 136))
+    $g.FillPath($grad, $tile)
+
+    $white = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::White)
+    $soft = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(205, 255, 255, 255))
+    $penW = [single]([Math]::Max(1.2, $s * $(if ($small) { 0.09 } else { 0.065 })))
+    $pen = New-Object System.Drawing.Pen ([System.Drawing.Color]::White), $penW
+    $pen.LineJoin = 'Round'
+
+    # App window: outline plus a solid title bar
+    if ($small) { $wl = 0.12; $wt = 0.40; $wr = 0.62; $wb = 0.86 } else { $wl = 0.19; $wt = 0.37; $wr = 0.65; $wb = 0.79 }
+    $g.DrawPath($pen, (RoundRect $wl $wt $wr $wb 0.07))
+    $bar = RoundRect $wl $wt $wr ($wt + ($wb - $wt) * 0.30) 0.07
+    $g.FillPath($white, $bar)
+
+    # Sparkles (the "clean" part); the little one is dropped where it would only be a smudge
+    if ($small) { Sparkle 0.75 0.27 0.22 $white }
+    else {
+        Sparkle 0.72 0.29 0.19 $white
+        Sparkle 0.84 0.55 0.075 $soft
+        Sparkle 0.48 0.21 0.055 $soft
+    }
+
+    foreach ($o in $grad, $white, $soft, $pen, $tile, $bar) { $o.Dispose() }
     $g.Dispose()
     $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
     $bmp.Dispose()
 }
 
 # .ico containing PNG frames (Vista+ format)
-$icoSizes = 16, 32, 48, 256
+$icoSizes = 16, 20, 24, 32, 40, 48, 64, 256   # 150%/200% DPI pick 24/32 and 48/64 instead of scaling
 $frames = foreach ($sz in $icoSizes) { $p = Join-Path $obj "icon$sz.png"; New-LogoPng $sz $p; ,[IO.File]::ReadAllBytes($p) }
 $ico = Join-Path $obj 'app.ico'
 $ms = New-Object IO.MemoryStream; $bw = New-Object IO.BinaryWriter $ms
