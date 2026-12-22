@@ -4,7 +4,7 @@ using System.Drawing;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace InstalledSoftwareManager
+namespace SoftwareCleanupManager
 {
     /// <summary>
     /// Shown (elevated) after the uninstallers finished: what each removed app left behind.

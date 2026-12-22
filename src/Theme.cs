@@ -6,7 +6,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace InstalledSoftwareManager
+namespace SoftwareCleanupManager
 {
     /// <summary>Shared colours, sizes and control styling for every window.</summary>
     internal static class Theme

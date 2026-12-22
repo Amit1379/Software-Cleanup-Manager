@@ -8,7 +8,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Security.Principal;
 using System.Text;
 
-namespace InstalledSoftwareManager
+namespace SoftwareCleanupManager
 {
     /// <summary>Sanitising for anything that came from the registry before it is shown, logged or exported.</summary>
     internal static class Sanitize
@@ -319,6 +319,35 @@ namespace InstalledSoftwareManager
         }
     }
 
+    /// <summary>
+    /// App name and data-folder names. The app was called "Installed Software Manager" up to v5.1:
+    /// a machine that already has the old data folder keeps using it, so logs, registry backups and
+    /// quarantined items stay where Restore expects them. Nothing is moved.
+    /// </summary>
+    internal static class AppInfo
+    {
+        public const string Name = "Software Cleanup Manager";
+        public const string DataName = "SoftwareCleanupManager";
+        public const string LegacyDataName = "InstalledSoftwareManager";
+        public const string BrokerMutex = @"Global\SoftwareCleanupManager.Broker";
+
+        /// <summary>parent\SoftwareCleanupManager, or parent\InstalledSoftwareManager when only that one exists.</summary>
+        public static string DataFolder(string parent)
+        {
+            string current = Path.Combine(parent, DataName);
+            string legacy = Path.Combine(parent, LegacyDataName);
+            return !Directory.Exists(current) && Directory.Exists(legacy) ? legacy : current;
+        }
+
+        /// <summary>X:\SoftwareCleanupManager.Quarantine, or the old name when only that one exists.</summary>
+        public static string DriveQuarantine(string driveRoot)
+        {
+            string current = Path.Combine(driveRoot, DataName + ".Quarantine");
+            string legacy = Path.Combine(driveRoot, LegacyDataName + ".Quarantine");
+            return !Directory.Exists(current) && Directory.Exists(legacy) ? legacy : current;
+        }
+    }
+
     internal static class Log
     {
         static readonly object Gate = new object();
@@ -328,7 +357,7 @@ namespace InstalledSoftwareManager
 
         public static string MachineFolder
         {
-            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "InstalledSoftwareManager"); }
+            get { return AppInfo.DataFolder(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData)); }
         }
 
         /// <summary>Per-user log for the unelevated GUI.</summary>
@@ -336,7 +365,7 @@ namespace InstalledSoftwareManager
         {
             try
             {
-                Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "InstalledSoftwareManager");
+                Folder = AppInfo.DataFolder(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
                 Directory.CreateDirectory(Folder);
                 _file = Path.Combine(Folder, "gui.log");
             }

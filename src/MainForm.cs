@@ -9,7 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace InstalledSoftwareManager
+namespace SoftwareCleanupManager
 {
     /// <summary>Unelevated browser. Never runs an uninstaller itself; it asks the elevated broker (UAC) to.</summary>
     internal sealed class MainForm : Form
@@ -65,7 +65,7 @@ namespace InstalledSoftwareManager
         public MainForm()
         {
             Theme.Window(this);
-            Text = "Installed Software Manager " + Program.VersionText;
+            Text = "Software Cleanup Manager " + Program.VersionText;
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             StartPosition = FormStartPosition.CenterScreen;
             Size = new Size(Theme.S(1320), Theme.S(800));
@@ -73,7 +73,7 @@ namespace InstalledSoftwareManager
             KeyPreview = true;
 
             // ---- header ----
-            header.SetText("Installed Software Manager",
+            header.SetText("Software Cleanup Manager",
                 "Clean uninstall runs the app's own uninstaller, then finds the files, settings, shortcuts and startup entries it left behind. " +
                 "Every removal asks for administrator approval and can be restored from the quarantine.");
 
@@ -946,7 +946,7 @@ namespace InstalledSoftwareManager
             {
                 d.Title = "Export installed software";
                 d.Filter = "CSV files (*.csv)|*.csv";
-                d.FileName = "InstalledSoftware_" + Environment.MachineName + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".csv";
+                d.FileName = "SoftwareCleanup_" + Environment.MachineName + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".csv";
                 if (d.ShowDialog(this) != DialogResult.OK) return;
                 try
                 {

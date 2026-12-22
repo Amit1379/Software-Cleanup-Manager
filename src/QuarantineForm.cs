@@ -4,7 +4,7 @@ using System.Drawing;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace InstalledSoftwareManager
+namespace SoftwareCleanupManager
 {
     /// <summary>Elevated: lists quarantined folders; restores them, or permanently deletes them after a typed confirmation.</summary>
     internal sealed class QuarantineForm : Form

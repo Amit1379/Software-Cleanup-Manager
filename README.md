@@ -1,4 +1,4 @@
-# Installed Software Manager v5.1 - clean uninstaller
+# Software Cleanup Manager v5.2 - clean uninstaller
 
 Its main job is the **clean uninstall**: run the app's own uninstaller, then find and remove what it
 left behind (folders, registry keys, shortcuts, startup entries, services, scheduled tasks), with every
@@ -7,11 +7,14 @@ removal reversible.
 A secure rewrite of `InstalledSoftwareManager.ps1`. The legacy script is kept for reference.
 [CRITIQUE.md](CRITIQUE.md) explains why it was replaced.
 
+Up to v5.1 the app was called **Installed Software Manager**. See [Renamed from Installed Software
+Manager](#renamed-from-installed-software-manager) for what that changes on a machine that ran it.
+
 ## Artifacts (`dist\`)
 | File | What |
 |---|---|
-| `InstalledSoftwareManager.exe` | Standalone, ~170 KB. Needs only the .NET Framework 4.8 that ships with Windows 10/11. |
-| `InstalledSoftwareManager.msix` | The same EXE, packaged. Unsigned unless you build with a certificate (see below). |
+| `SoftwareCleanupManager.exe` | Standalone, ~170 KB. Needs only the .NET Framework 4.8 that ships with Windows 10/11. |
+| `SoftwareCleanupManager.msix` | The same EXE, packaged. Unsigned unless you build with a certificate (see below). |
 
 ## How it works
 1. **The browser window runs with standard rights.** It lists HKLM 64/32-bit entries and every
@@ -139,8 +142,8 @@ are never touched.
 - **Silent**: uses the vendor's quiet command, or `/qn` for MSI. Off by default.
 - **Quarantine…** (top right): asks for UAC. It then lists every quarantined item with its type,
   owner, size, file count, date and original location. Machine items live in
-  `%ProgramData%\InstalledSoftwareManager\Quarantine` (or `X:\InstalledSoftwareManager.Quarantine`
-  on other drives); yours live in `%LOCALAPPDATA%\InstalledSoftwareManager\Quarantine`. Check the
+  `%ProgramData%\SoftwareCleanupManager\Quarantine` (or `X:\SoftwareCleanupManager.Quarantine`
+  on other drives); yours live in `%LOCALAPPDATA%\SoftwareCleanupManager\Quarantine`. Check the
   items you want, then:
   - **Restore checked…**: moves folders and shortcuts back to where they were. Registry keys and
     startup entries are re-imported, and a service's registration is re-imported (it is active
@@ -160,7 +163,17 @@ are never touched.
   mid-delete. Your own per-user quarantine is emptied with your rights only. Quarantine roots with
   unsafe permissions are skipped and reported.
 
-Logs (admin-only folder, verified at each start): `%ProgramData%\InstalledSoftwareManager\`.
+Logs (admin-only folder, verified at each start): `%ProgramData%\SoftwareCleanupManager\`.
+
+### Renamed from Installed Software Manager
+- **Data folders:** where an old `InstalledSoftwareManager` folder already exists (in `%ProgramData%`,
+  `%LOCALAPPDATA%` or `X:\InstalledSoftwareManager.Quarantine`) and no new one does, the app keeps
+  using the old folder. Nothing is moved, so old logs, registry backups and quarantined items still
+  restore. The Quarantine window lists items from both the old and the new folders.
+- **MSIX:** the package identity is now `SoftwareCleanupManager`, so it installs as a separate app.
+  Uninstall the old *Installed Software Manager* package yourself.
+- **Signing:** the default publisher stays `CN=InstalledSoftwareManager Dev`, the subject of the
+  existing dev certificate, so it needs no new certificate or new Trusted People import.
 
 ## Build
 ```powershell
@@ -176,14 +189,14 @@ Requires csc.exe (included with Windows). The MSIX also needs makeappx and signt
 
 ### Installing the MSIX
 An MSIX installs only if it is signed by a certificate the machine trusts. For a dev certificate,
-an **admin** imports `dist\InstalledSoftwareManager-dev.cer` into
+an **admin** imports `dist\SoftwareCleanupManager-dev.cer` into
 *Local Machine → Trusted People* and then double-clicks the `.msix`. The package uses the
 restricted capabilities `allowElevation` and `unvirtualizedResources`, so it is for
 sideloading/Intune only, not the public Store.
 
 ## Developer diagnostics (non-destructive)
 ```powershell
-.\dist\InstalledSoftwareManager.exe --report C:\temp\report.csv
+.\dist\SoftwareCleanupManager.exe --report C:\temp\report.csv
 ```
 `--report` writes the inventory and safety verdicts to a CSV. `--selftest <out.txt> [paths…]`
 prints the protected-folder verdicts and, for every installed app, the leftover footprint and every

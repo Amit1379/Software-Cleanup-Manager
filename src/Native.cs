@@ -2,7 +2,7 @@ using System;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace InstalledSoftwareManager
+namespace SoftwareCleanupManager
 {
     internal static class Native
     {

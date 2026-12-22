@@ -247,3 +247,8 @@ orphan folder, and a regression rerun of the clean-uninstall round trip.
   engine, so they stay unticked).
 - **Not verified:** export and removal of a driver package and its restore. `pnputil` needs admin,
   so this has to be tested elevated, ideally on a test machine.
+
+## v5.2: renamed to Software Cleanup Manager
+- The old name described an inventory viewer. The tool's main job is now clean uninstall and leftover removal.
+- **Data compatibility:** existing `InstalledSoftwareManager` data folders keep being used, and nothing is moved. Quarantined items and registry backups made by v5.1 can still be restored.
+- **Not verified:** restoring a v5.1 quarantine item with the v5.2 build. It needs admin, like the other restore tests.

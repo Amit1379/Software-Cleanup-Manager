@@ -6,18 +6,18 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("Installed Software Manager")]
-[assembly: AssemblyProduct("Installed Software Manager")]
+[assembly: AssemblyTitle("Software Cleanup Manager")]
+[assembly: AssemblyProduct("Software Cleanup Manager")]
 [assembly: AssemblyDescription("Secure inventory and uninstall tool for Windows")]
 [assembly: AssemblyCopyright("Copyright (c) 2026")]
-[assembly: AssemblyVersion("5.1.0.0")]
-[assembly: AssemblyFileVersion("5.1.0.0")]
+[assembly: AssemblyVersion("5.2.0.0")]
+[assembly: AssemblyFileVersion("5.2.0.0")]
 
-namespace InstalledSoftwareManager
+namespace SoftwareCleanupManager
 {
     internal static class Program
     {
-        public const string VersionText = "5.1";
+        public const string VersionText = "5.2";
 
         [STAThread]
         static int Main(string[] args)
@@ -44,7 +44,7 @@ namespace InstalledSoftwareManager
         {
             if (!Elevation.IsElevated())
             {
-                MessageBox.Show("The uninstall step must run with administrator rights.", "Installed Software Manager",
+                MessageBox.Show("The uninstall step must run with administrator rights.", "Software Cleanup Manager",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return 5;
             }
@@ -59,7 +59,7 @@ namespace InstalledSoftwareManager
                 AppScope sc; string sid, sk;
                 if (!Inventory.TryParseRef(args[i], out sc, out sid, out sk))
                 {
-                    MessageBox.Show("Invalid request. Nothing was uninstalled.", "Installed Software Manager",
+                    MessageBox.Show("Invalid request. Nothing was uninstalled.", "Software Cleanup Manager",
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return 2;
                 }
@@ -67,17 +67,17 @@ namespace InstalledSoftwareManager
             }
             if (refs.Count == 0 || refs.Count > MainForm.MaxBatch)
             {
-                MessageBox.Show("Invalid batch size. Nothing was uninstalled.", "Installed Software Manager",
+                MessageBox.Show("Invalid batch size. Nothing was uninstalled.", "Software Cleanup Manager",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return 2;
             }
 
             bool createdNew;
-            using (var mutex = new Mutex(true, @"Global\InstalledSoftwareManager.Broker", out createdNew))
+            using (var mutex = new Mutex(true, AppInfo.BrokerMutex, out createdNew))
             {
                 if (!createdNew)
                 {
-                    MessageBox.Show("Another uninstall batch is already running.", "Installed Software Manager",
+                    MessageBox.Show("Another uninstall batch is already running.", "Software Cleanup Manager",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return 3;
                 }
@@ -93,16 +93,16 @@ namespace InstalledSoftwareManager
         {
             if (!Elevation.IsElevated())
             {
-                MessageBox.Show("Removing leftovers must run with administrator rights.", "Installed Software Manager",
+                MessageBox.Show("Removing leftovers must run with administrator rights.", "Software Cleanup Manager",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return 5;
             }
             bool createdNew;
-            using (var mutex = new Mutex(true, @"Global\InstalledSoftwareManager.Broker", out createdNew))
+            using (var mutex = new Mutex(true, AppInfo.BrokerMutex, out createdNew))
             {
                 if (!createdNew)
                 {
-                    MessageBox.Show("An uninstall batch is running. Try again when it has finished.", "Installed Software Manager",
+                    MessageBox.Show("An uninstall batch is running. Try again when it has finished.", "Software Cleanup Manager",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return 3;
                 }
@@ -115,7 +115,7 @@ namespace InstalledSoftwareManager
                     Log.Info("Leftover scan found " + found.Count + " item(s).");
                     foreach (var l in found) Log.Info("  found " + l.KindText + ": " + l.Display + " (" + l.Note + ")");
                     if (found.Count == 0)
-                        MessageBox.Show("No leftovers of uninstalled apps were found.", "Installed Software Manager",
+                        MessageBox.Show("No leftovers of uninstalled apps were found.", "Software Cleanup Manager",
                             MessageBoxButtons.OK, MessageBoxIcon.Information);
                     else
                         Application.Run(new LeftoverForm(found, ctx, false, true));
@@ -129,16 +129,16 @@ namespace InstalledSoftwareManager
         {
             if (!Elevation.IsElevated())
             {
-                MessageBox.Show("Emptying the quarantine must run with administrator rights.", "Installed Software Manager",
+                MessageBox.Show("Emptying the quarantine must run with administrator rights.", "Software Cleanup Manager",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return 5;
             }
             bool createdNew;
-            using (var mutex = new Mutex(true, @"Global\InstalledSoftwareManager.Broker", out createdNew))
+            using (var mutex = new Mutex(true, AppInfo.BrokerMutex, out createdNew))
             {
                 if (!createdNew)
                 {
-                    MessageBox.Show("An uninstall batch is running. Try again when it has finished.", "Installed Software Manager",
+                    MessageBox.Show("An uninstall batch is running. Try again when it has finished.", "Software Cleanup Manager",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return 3;
                 }
@@ -209,7 +209,7 @@ namespace InstalledSoftwareManager
         static void Fatal(Exception ex)
         {
             try { Log.Error("Unhandled: " + ex); } catch { }
-            MessageBox.Show("Unexpected error:\r\n\r\n" + (ex != null ? ex.Message : "unknown"), "Installed Software Manager",
+            MessageBox.Show("Unexpected error:\r\n\r\n" + (ex != null ? ex.Message : "unknown"), "Software Cleanup Manager",
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }

@@ -7,7 +7,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
 
-namespace InstalledSoftwareManager
+namespace SoftwareCleanupManager
 {
     internal sealed class DriverPackage
     {

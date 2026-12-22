@@ -1,8 +1,8 @@
 #requires -version 5.1
 <#
 .SYNOPSIS
-    Builds InstalledSoftwareManager.exe (standalone, .NET Framework 4.8 - ships with Windows 10/11)
-    and InstalledSoftwareManager.msix.
+    Builds SoftwareCleanupManager.exe (standalone, .NET Framework 4.8 - ships with Windows 10/11)
+    and SoftwareCleanupManager.msix.
 
 .PARAMETER CertThumbprint
     Code-signing certificate (CurrentUser\My or LocalMachine\My) used to sign the EXE and the MSIX.
@@ -10,7 +10,11 @@
 
 .PARAMETER CreateDevCert
     Creates a self-signed code-signing certificate in CurrentUser\My (for test sideloading only)
-    and exports its PUBLIC part to dist\InstalledSoftwareManager-dev.cer.
+    and exports its PUBLIC part to dist\SoftwareCleanupManager-dev.cer.
+
+.PARAMETER Publisher
+    Defaults to the subject of the existing dev certificate. It keeps the old app name on purpose:
+    changing it would need a new certificate and a new import into Trusted People.
 
 .EXAMPLE
     .\build.ps1                       # unsigned EXE + unsigned MSIX
@@ -22,7 +26,7 @@ param(
     [string]$Publisher = 'CN=InstalledSoftwareManager Dev',
     [string]$CertThumbprint,
     [switch]$CreateDevCert,
-    [string]$Version = '5.1.0.0'
+    [string]$Version = '5.2.0.0'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -30,7 +34,7 @@ $root  = $PSScriptRoot
 $src   = Join-Path $root 'src'
 $dist  = Join-Path $root 'dist'
 $obj   = Join-Path $root 'obj'
-$exeName = 'InstalledSoftwareManager.exe'
+$exeName = 'SoftwareCleanupManager.exe'
 
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (-not (Test-Path $csc)) { $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319\csc.exe' }
@@ -97,7 +101,6 @@ if ($CreateDevCert) {
     $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject $Publisher `
         -CertStoreLocation Cert:\CurrentUser\My -KeyUsage DigitalSignature -KeyExportPolicy NonExportable `
         -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}') -NotAfter (Get-Date).AddYears(1)
-    Export-Certificate -Cert $cert -FilePath (Join-Path $dist 'InstalledSoftwareManager-dev.cer') | Out-Null
     Write-Host "Dev certificate created: $($cert.Thumbprint) (public part exported to dist)" -ForegroundColor Yellow
 }
 elseif ($CertThumbprint) {
@@ -105,6 +108,10 @@ elseif ($CertThumbprint) {
     if (-not $cert) { throw "Certificate $CertThumbprint not found." }
 }
 if ($cert -and $cert.Subject -ne $Publisher) { throw "Certificate subject '$($cert.Subject)' must equal -Publisher '$Publisher'." }
+# A self-signed test cert: export its PUBLIC part so an admin can trust it (LocalMachine\TrustedPeople).
+if ($cert -and $cert.Subject -eq $cert.Issuer) {
+    Export-Certificate -Cert $cert -FilePath (Join-Path $dist 'SoftwareCleanupManager-dev.cer') | Out-Null
+}
 
 $signtool = Find-SdkTool 'signtool.exe'
 function Invoke-Sign([string]$file) {
@@ -135,7 +142,7 @@ $pubXml = [Security.SecurityElement]::Escape($Publisher)
 $manifest = $manifest.Replace('$PUBLISHER$', $pubXml).Replace('$VERSION$', $Version)
 Set-Content (Join-Path $layout 'AppxManifest.xml') $manifest -Encoding UTF8
 
-$msix = Join-Path $dist 'InstalledSoftwareManager.msix'
+$msix = Join-Path $dist 'SoftwareCleanupManager.msix'
 & $makeappx pack /o /d $layout /p $msix /nv
 if ($LASTEXITCODE -ne 0) { throw "makeappx failed ($LASTEXITCODE)." }
 Invoke-Sign $msix

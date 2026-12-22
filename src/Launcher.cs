@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 
-namespace InstalledSoftwareManager
+namespace SoftwareCleanupManager
 {
     internal sealed class LaunchResult
     {

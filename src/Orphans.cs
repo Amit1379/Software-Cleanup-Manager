@@ -4,7 +4,7 @@ using System.IO;
 using System.Text;
 using Microsoft.Win32;
 
-namespace InstalledSoftwareManager
+namespace SoftwareCleanupManager
 {
     /// <summary>
     /// Leftovers of apps that are no longer installed (no Apps entry any more).
@@ -24,8 +24,8 @@ namespace InstalledSoftwareManager
             "dotnet", "PackageManagement", "WindowsApps", "InstallShield Installation Information", "DIFX", "Package Cache", "Packages",
             "ssh", "USOPrivate", "USOShared", "SoftwareDistribution", "Comms", "ConnectedDevicesPlatform", "CrashDumps", "D3DSCache",
             "Temp", "PeerDistRepub", "Publishers", "IsolatedStorage", "Programs", "Application Data", "Desktop", "Documents",
-            "Start Menu", "Templates", "Favorites", "History", "Temporary Internet Files", "VirtualStore", "InstalledSoftwareManager",
-            "InstalledSoftwareManager.Quarantine", "regid.1991-06.com.microsoft", "Sun", "Downloaded Installations", "Microsoft Help",
+            "Start Menu", "Templates", "Favorites", "History", "Temporary Internet Files", "VirtualStore", "InstalledSoftwareManager", "SoftwareCleanupManager",
+            "InstalledSoftwareManager.Quarantine", "SoftwareCleanupManager.Quarantine", "regid.1991-06.com.microsoft", "Sun", "Downloaded Installations", "Microsoft Help",
             "AMD", "Intel", "NVIDIA", "NVIDIA Corporation", "Realtek", "Dell", "HP", "Lenovo", "ASUS", "Acer", "Package Store",
             "CrossDevice", "SquirrelTemp", "fontconfig", "pip", "npm", "npm-cache", "NuGet", "Code Cache", "GPUCache", "WinGet",
             "assembly", "Apps", "Deployment", "INetHistory", "PlaceholderTileLogoFolder", "ToastNotificationManagerCompat", "Backup",

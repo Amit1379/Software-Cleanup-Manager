@@ -7,7 +7,7 @@ using System.Text;
 using Microsoft.Win32;
 using Microsoft.Win32.SafeHandles;
 
-namespace InstalledSoftwareManager
+namespace SoftwareCleanupManager
 {
     /// <summary>
     /// Safe file-system primitives shared by the leftover remover and the quarantine:
@@ -81,7 +81,8 @@ namespace InstalledSoftwareManager
             under.Add(Path.Combine(pf, "WindowsApps"));
             under.Add(Path.Combine(pf, "Common Files"));
             under.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Common Files"));
-            under.Add(Log.MachineFolder);
+            under.Add(Path.Combine(pd, AppInfo.DataName));
+            under.Add(Path.Combine(pd, AppInfo.LegacyDataName));
             under.Add(Path.GetDirectoryName(System.Windows.Forms.Application.ExecutablePath));
 
             _exact = exact.ConvertAll(delegate (string s) { return Norm(s); }).FindAll(delegate (string s) { return s != null; });
@@ -218,7 +219,7 @@ namespace InstalledSoftwareManager
                 {
                     string local = shell.Expand("%LOCALAPPDATA%");
                     if (local.IndexOf('%') >= 0) return "cannot find your local app-data folder";
-                    root = Path.Combine(local, @"InstalledSoftwareManager\Quarantine");
+                    root = Path.Combine(AppInfo.DataFolder(local), "Quarantine");
                     if (drive != null && !Eq(root.Substring(0, 3), drive)) { root = null; return "on a different drive than your quarantine"; }
                     Directory.CreateDirectory(root);
                     return null;
@@ -231,7 +232,7 @@ namespace InstalledSoftwareManager
                 else
                 {
                     if (drive == null) return "no secure quarantine folder";
-                    root = Path.Combine(drive, "InstalledSoftwareManager.Quarantine");
+                    root = AppInfo.DriveQuarantine(drive);
                     if (!Directory.Exists(root)) Directory.CreateDirectory(root, Acl.SecureFolderAcl());
                 }
                 if (!Acl.IsFolderSecure(root)) { root = null; return "quarantine folder is not admin-only"; }

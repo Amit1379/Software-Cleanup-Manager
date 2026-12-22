@@ -9,7 +9,7 @@ using System.Text.RegularExpressions;
 using System.Xml;
 using Microsoft.Win32;
 
-namespace InstalledSoftwareManager
+namespace SoftwareCleanupManager
 {
     internal enum LeftoverKind { Folder, Shortcut, RegKey, RunValue, Service, Task, DriverPackage }
 

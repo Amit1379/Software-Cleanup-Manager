@@ -8,7 +8,7 @@ using System.Security.AccessControl;
 using System.Security.Principal;
 using Microsoft.Win32.SafeHandles;
 
-namespace InstalledSoftwareManager
+namespace SoftwareCleanupManager
 {
     internal sealed class QuarantineItem
     {
@@ -104,13 +104,19 @@ namespace InstalledSoftwareManager
         public static List<string> MachineRoots(List<string> warnings)
         {
             var roots = new List<string>();
-            var candidates = new List<string> { Path.Combine(Log.MachineFolder, "Quarantine") };
+            var candidates = new List<string>();
+            string pd = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
+            foreach (var n in new[] { AppInfo.DataName, AppInfo.LegacyDataName })
+                candidates.Add(Path.Combine(Path.Combine(pd, n), "Quarantine"));
             foreach (var d in DriveInfo.GetDrives())
             {
                 try
                 {
                     if (d.DriveType == DriveType.Fixed && d.IsReady)
-                        candidates.Add(Path.Combine(d.RootDirectory.FullName, "InstalledSoftwareManager.Quarantine"));
+                    {
+                        candidates.Add(Path.Combine(d.RootDirectory.FullName, AppInfo.DataName + ".Quarantine"));
+                        candidates.Add(Path.Combine(d.RootDirectory.FullName, AppInfo.LegacyDataName + ".Quarantine"));
+                    }
                 }
                 catch { }
             }
@@ -128,7 +134,7 @@ namespace InstalledSoftwareManager
             if (shell == null || shell.Token == IntPtr.Zero) return null;
             string local = shell.Expand("%LOCALAPPDATA%");
             if (local.IndexOf('%') >= 0) return null;
-            string r = Path.Combine(local, @"InstalledSoftwareManager\Quarantine");
+            string r = Path.Combine(AppInfo.DataFolder(local), "Quarantine");
             return Directory.Exists(r) ? r : null;
         }
 
