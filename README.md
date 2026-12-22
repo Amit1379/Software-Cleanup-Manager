@@ -10,6 +10,10 @@ A secure rewrite of `InstalledSoftwareManager.ps1`. The legacy script is kept fo
 Up to v5.1 the app was called **Installed Software Manager**. See [Renamed from Installed Software
 Manager](#renamed-from-installed-software-manager) for what that changes on a machine that ran it.
 
+## Download
+Get `SoftwareCleanupManager.exe` (or the MSIX and its certificate) from
+[Releases](https://github.com/Amit1379/Software-Cleanup-Manager/releases/latest).
+
 ## Artifacts (`dist\`)
 | File | What |
 |---|---|
@@ -214,3 +218,6 @@ item a clean uninstall would find right now (read-only).
 - When the tool is started from inside another packaged app (MSIX), Windows may redirect that
   app's AppData writes. The tool detects the redirection and keeps those folders rather than
   following it.
+
+## Contact
+Questions, bugs or suggestions: projectmakeathome@gmail.com, or open an issue on GitHub.
